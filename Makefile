@@ -39,11 +39,17 @@ build:
 	docker build -t "$(IMAGE)" .
 
 run:
-	docker run -d --name "$(CONTAINER)" -p "127.0.0.1:$(PORT):3000" -e "API_INTERNAL_URL=$(DOCKER_API_URL)" "$(IMAGE)"
+	docker run --name "$(CONTAINER)" -p "127.0.0.1:$(PORT):3000" -e "API_INTERNAL_URL=$(DOCKER_API_URL)" "$(IMAGE)"
 
 up:
+	$(MAKE) clean
 	$(MAKE) build
 	$(MAKE) run
+
+upup:
+	$(MAKE) clean
+	$(MAKE) build
+	docker run --name "$(CONTAINER)" -p "127.0.0.1:$(PORT):3000" -e "API_INTERNAL_URL=$(DOCKER_API_URL)" "$(IMAGE)"
 
 start:
 	docker start "$(CONTAINER)"
