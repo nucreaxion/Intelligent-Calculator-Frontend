@@ -110,14 +110,25 @@ docker image prune -af
 docker pull "$IMAGE_SHA"
 docker pull "$IMAGE_LATEST"
 docker network create calculator >/dev/null 2>&1 || true
-docker network connect calculator calculator-backend >/dev/null 2>&1 || true
+ENV_FILE="$HOME/calculator-config/.env.production"
+
+if [ ! -f "$ENV_FILE" ]; then
+  echo "ERROR: Production environment file is missing"
+  exit 1
+fi
+
+if ! grep -q '^API_INTERNAL_URL=http' "$ENV_FILE"; then
+  echo "ERROR: API_INTERNAL_URL is missing or invalid"
+  exit 1
+fi
+
 docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
 docker run -d \
   --name "$CONTAINER_NAME" \
   --network calculator \
   --restart unless-stopped \
   -p "${HOST_PORT}:3000" \
-  -e API_INTERNAL_URL=http://calculator-backend:8000 \
+  --env-file "$ENV_FILE" \
   "$IMAGE_SHA"
 ok=0
 for _ in 1 2 3 4 5; do
